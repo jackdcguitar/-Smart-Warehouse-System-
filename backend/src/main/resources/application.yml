@@ -1,0 +1,219 @@
+spring:
+  application:
+    name: smart-warehouse-system
+
+  profiles:
+    active: ${ACTIVE_PROFILE:dev}
+
+  # MySQL Configuration
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://${MYSQL_HOST:localhost}:${MYSQL_PORT:3306}/${MYSQL_DATABASE:warehouse_db}?useSSL=true&serverTimezone=Asia/Taipei&characterEncoding=utf8
+    username: ${MYSQL_USERNAME:root}
+    password: ${MYSQL_PASSWORD:root123}
+    hikari:
+      maximum-pool-size: 20
+      minimum-idle: 5
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+      connection-test-query: SELECT 1
+
+  # MongoDB Configuration
+  data:
+    mongodb:
+      uri: mongodb://${MONGO_USERNAME:admin}:${MONGO_PASSWORD:admin123}@${MONGO_HOST:localhost}:${MONGO_PORT:27017}/${MONGO_DATABASE:warehouse_events}?authSource=admin
+      auto-index-creation: true
+
+    # Redis Configuration
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      database: 0
+      lettuce:
+        pool:
+          max-active: 8
+          max-idle: 8
+          min-idle: 2
+          max-wait: -1ms
+      timeout: 5000ms
+
+  # Jackson Configuration
+  jackson:
+    time-zone: Asia/Taipei
+    date-format: yyyy-MM-dd HH:mm:ss
+    serialization:
+      write-dates-as-timestamps: false
+    deserialization:
+      fail-on-unknown-properties: false
+
+  # Servlet Configuration
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
+
+# MyBatis Configuration
+mybatis:
+  mapper-locations: classpath:mapper/**/*.xml
+  type-aliases-package: com.warehouse.entity
+  configuration:
+    map-underscore-to-camel-case: true
+    cache-enabled: true
+    lazy-loading-enabled: false
+    aggressive-lazy-loading: false
+    log-impl: org.apache.ibatis.logging.slf4j.Slf4jImpl
+
+# JWT Configuration
+jwt:
+  secret: ${JWT_SECRET:YourSuperSecretKeyForJWTTokenGenerationAndValidationAtLeast256Bits}
+  access-token-expiration: 3600000      # 1 hour in milliseconds
+  refresh-token-expiration: 604800000   # 7 days in milliseconds
+  issuer: smart-warehouse-system
+  header: Authorization
+  prefix: "Bearer "
+
+# MFA Configuration
+mfa:
+  enabled: true
+  code-length: 6
+  code-expiration: 300  # 5 minutes in seconds
+  max-attempts: 3
+
+# Security Configuration
+security:
+  password:
+    min-length: 8
+    require-uppercase: true
+    require-lowercase: true
+    require-digit: true
+    require-special-char: true
+  account-lockout:
+    max-failed-attempts: 5
+    lockout-duration: 1800  # 30 minutes in seconds
+  session:
+    max-concurrent-sessions: 3
+
+# QR Code Configuration
+qrcode:
+  width: 300
+  height: 300
+  format: PNG
+  error-correction-level: H  # L, M, Q, H
+  margin: 1
+
+# Business Configuration
+warehouse:
+  operation:
+    enable-batch-mode: true
+    batch-size: 100
+    enable-auto-stocktaking-adjustment: false
+    stocktaking-review-required: true
+  inventory:
+    enable-negative-stock: false
+    low-stock-threshold: 10
+    enable-expiry-alert: true
+    expiry-alert-days: 30
+
+# Actuator Configuration
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+      base-path: /actuator
+  endpoint:
+    health:
+      show-details: when-authorized
+  metrics:
+    export:
+      prometheus:
+        enabled: true
+
+# Logging Configuration
+logging:
+  level:
+    root: INFO
+    com.warehouse: DEBUG
+    org.springframework.security: DEBUG
+    org.mybatis: DEBUG
+    org.mongodb.driver: INFO
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"
+  file:
+    name: logs/warehouse.log
+    max-size: 100MB
+    max-history: 30
+
+# SpringDoc OpenAPI Configuration
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    enabled: true
+    operations-sorter: method
+    tags-sorter: alpha
+  show-actuator: true
+
+# Server Configuration
+server:
+  port: ${SERVER_PORT:8080}
+  servlet:
+    context-path: /api
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
+  compression:
+    enabled: true
+    mime-types: application/json,application/xml,text/html,text/xml,text/plain
+  error:
+    include-message: always
+    include-binding-errors: always
+    include-stacktrace: on_param
+    include-exception: false
+
+---
+# Development Profile
+spring:
+  config:
+    activate:
+      on-profile: dev
+
+  datasource:
+    url: jdbc:mysql://localhost:3306/warehouse_db?useSSL=false&serverTimezone=Asia/Taipei
+    hikari:
+      maximum-pool-size: 10
+
+logging:
+  level:
+    com.warehouse: DEBUG
+    org.springframework.web: DEBUG
+
+---
+# Production Profile
+spring:
+  config:
+    activate:
+      on-profile: prod
+
+  datasource:
+    hikari:
+      maximum-pool-size: 50
+
+logging:
+  level:
+    root: WARN
+    com.warehouse: INFO
+    org.springframework.security: WARN
+  file:
+    name: /var/log/warehouse/warehouse.log
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,metrics,prometheus

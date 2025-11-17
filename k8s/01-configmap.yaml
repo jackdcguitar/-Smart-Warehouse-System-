@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: warehouse-config
+  namespace: warehouse
+data:
+  ACTIVE_PROFILE: "prod"
+  MYSQL_HOST: "mysql-service"
+  MYSQL_PORT: "3306"
+  MYSQL_DATABASE: "warehouse_db"
+  MONGO_HOST: "mongodb-service"
+  MONGO_PORT: "27017"
+  MONGO_DATABASE: "warehouse_events"
+  REDIS_HOST: "redis-service"
+  REDIS_PORT: "6379"

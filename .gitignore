@@ -1,0 +1,62 @@
+# Backend - Java / Maven
+backend/target/
+backend/.mvn/
+backend/.m2/
+backend/*.iml
+backend/*.ipr
+backend/*.iws
+backend/.idea/
+backend/.vscode/
+backend/.settings/
+backend/.classpath
+backend/.project
+backend/bin/
+backend/logs/
+
+# Frontend - Node / Vue
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+frontend/.DS_Store
+frontend/*.local
+frontend/.env*.local
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Logs
+*.log
+logs/
+
+# OS
+Thumbs.db
+desktop.ini
+
+# Docker
+.dockerignore
+
+# Kubernetes
+*.backup
+
+# Generated files
+*.sh
+!jenkins/*.sh
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# Database
+*.sql.gz
+*.db

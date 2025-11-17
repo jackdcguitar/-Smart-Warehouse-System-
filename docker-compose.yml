@@ -1,0 +1,81 @@
+# Docker Compose for Local Development
+
+version: '3.8'
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: warehouse-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root123
+      MYSQL_DATABASE: warehouse_db
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./backend/src/main/resources/schema.sql:/docker-entrypoint-initdb.d/schema.sql
+    networks:
+      - warehouse-network
+
+  mongodb:
+    image: mongo:7.0
+    container_name: warehouse-mongodb
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: admin123
+      MONGO_INITDB_DATABASE: warehouse_events
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb-data:/data/db
+    networks:
+      - warehouse-network
+
+  redis:
+    image: redis:7-alpine
+    container_name: warehouse-redis
+    command: redis-server --appendonly yes
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    networks:
+      - warehouse-network
+
+  # Uncomment to run backend in Docker
+  # backend:
+  #   build: ./backend
+  #   container_name: warehouse-backend
+  #   ports:
+  #     - "8080:8080"
+  #   environment:
+  #     SPRING_PROFILES_ACTIVE: dev
+  #     MYSQL_HOST: mysql
+  #     MONGO_HOST: mongodb
+  #     REDIS_HOST: redis
+  #   depends_on:
+  #     - mysql
+  #     - mongodb
+  #     - redis
+  #   networks:
+  #     - warehouse-network
+
+  # Uncomment to run frontend in Docker
+  # frontend:
+  #   build: ./frontend
+  #   container_name: warehouse-frontend
+  #   ports:
+  #     - "80:80"
+  #   depends_on:
+  #     - backend
+  #   networks:
+  #     - warehouse-network
+
+volumes:
+  mysql-data:
+  mongodb-data:
+  redis-data:
+
+networks:
+  warehouse-network:
+    driver: bridge
