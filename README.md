@@ -11,6 +11,7 @@
 
 - [功能特性](#功能特性)
 - [技術棧](#技術棧)
+- [技術重點](#技術重點)
 - [系統架構](#系統架構)
 - [快速開始](#快速開始)
 - [部署指南](#部署指南)
@@ -107,6 +108,81 @@
 | Jenkins | Latest | CI/CD 工具 |
 | Nexus | 3.x | 私有倉庫 |
 | Rocky Linux | 9.6 | 伺服器作業系統 |
+
+## 技術重點
+
+本專案採用多項企業級技術，每項技術都有其特定的使用場景和最佳實踐：
+
+### 🔥 核心技術亮點
+
+1. **跨資料庫協作**
+   - MySQL：即時庫存（強一致性）
+   - MongoDB：事件溯源（靈活 Schema）
+   - Redis：快取 + 分布式鎖（高性能）
+   - 詳見：[docs/cross-db.md](docs/cross-db.md)
+
+2. **Spring Security 6 + JWT**
+   - 無狀態認證，支援水平擴展
+   - Token 黑名單機制（Redis）
+   - RBAC 細粒度權限控制
+   - 詳見：[docs/security.md](docs/security.md)
+
+3. **MyBatis vs JPA**
+   - 為什麼選擇 MyBatis？
+   - 複雜查詢需要精確 SQL 控制
+   - 性能調優更靈活
+   - 團隊熟悉 SQL
+
+4. **QR Code 掃碼**
+   - ZXing 庫（Google 開源）
+   - 容錯級別 H（30% 損壞仍可識別）
+   - 自定義數據格式：`INBOUND|PROD-001|100|BATCH-001`
+
+5. **分布式鎖**
+   - Redis SETNX 實現
+   - 防止併發入庫導致數據不一致
+   - 自動過期防止死鎖
+
+6. **事件溯源**
+   - MongoDB 儲存完整業務事件
+   - 支援審計和數據恢復
+   - 便於問題追溯
+
+7. **Vue 3 Optional API**
+   - 簡潔易懂，學習曲線平緩
+   - 適合中小型團隊
+   - 純 CSS 設計（無 UI 框架依賴）
+
+8. **Kubernetes 部署**
+   - 自動擴縮容
+   - 滾動更新（零停機）
+   - 自我修復
+
+9. **CI/CD 流水線**
+   - Jenkins + Nexus
+   - 自動構建、測試、掃描、部署
+   - 支援回滾
+
+### 📚 詳細技術文檔
+
+完整的技術重點和最佳實踐請參考：
+
+- **[docs/tech-highlights.md](docs/tech-highlights.md)** - 🌟 詳細技術重點說明
+  - Spring Boot 3 配置
+  - Spring Security 6 認證流程
+  - MyBatis 最佳實踐
+  - MongoDB 文檔設計
+  - Redis 使用場景
+  - 跨資料庫協作
+  - QR Code 技術細節
+  - Vue 3 開發指南
+  - Kubernetes 部署策略
+  - CI/CD 流程
+
+- **[docs/cross-db.md](docs/cross-db.md)** - 跨資料庫協作詳細流程
+- **[docs/security.md](docs/security.md)** - 安全設計
+- **[docs/architecture.md](docs/architecture.md)** - 系統架構
+- **[docs/db.md](docs/db.md)** - 資料庫設計
 
 ## 系統架構
 
